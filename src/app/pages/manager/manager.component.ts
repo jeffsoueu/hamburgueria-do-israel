@@ -71,7 +71,6 @@ const SEED_EMPLOYEES = [
 ];
 
 const OLD_EMPLOYEE_ROLES = ['Atendimento'];
-
 const SEED_PROMOTIONS = [
   { title: 'Especial de Fim de Semana - 20% OFF', details: 'Válido: Sáb-Dom | Código: WEEKEND20', active: true },
   { title: 'Entrega Grátis - Pedidos R$ 40+', details: 'Válido: Todos os dias | Aplicado automaticamente', active: true }
