@@ -1,0 +1,305 @@
+<section class="page-pad kitchen-page">
+  <div class="container">
+    <header class="head">
+      <span class="icon">👨‍🍳</span>
+
+      <div>
+        <h1 class="font-display">Gestão da Cozinha</h1>
+        <p>Gerencie pedidos ativos e o cardápio da Urban Barbecue House.</p>
+      </div>
+
+      <a routerLink="/gerente" class="btn ghost btn-back-manager">← Painel Gerencial</a>
+    </header>
+
+    <div class="tabs">
+      <button class="tab" [class.active]="tab() === 'pedidos'" (click)="tab.set('pedidos')">
+        🔍 Pedidos Ativos ({{ pendentes().length + preparando().length + prontos().length }})
+      </button>
+
+      <button class="tab" [class.active]="tab() === 'cardapio'" (click)="tab.set('cardapio')">
+        📋 Gestão do Cardápio ({{ storage.products().length }})
+      </button>
+    </div>
+
+    @if (tab() === 'pedidos') {
+      <div class="kpis">
+        <article class="card">
+          <span>Pedidos Pendentes</span>
+          <b>{{ pendentes().length }}</b>
+          <em>📦</em>
+        </article>
+
+        <article class="card">
+          <span>Em Preparo</span>
+          <b>{{ preparando().length }}</b>
+          <em>♨</em>
+        </article>
+
+        <article class="card">
+          <span>Prontos para Entrega</span>
+          <b class="green-text">{{ prontos().length }}</b>
+          <em>✅</em>
+        </article>
+      </div>
+
+      @if (orders().length === 0) {
+        <p style="text-align:center;color:var(--muted);padding:48px 0">Nenhum pedido ativo no momento.</p>
+      }
+
+      @if (pendentes().length > 0) {
+        <h2 class="font-display section-title">📦 Novos Pedidos</h2>
+
+        <div class="orders-list">
+          @for (order of pendentes(); track order.id) {
+            <article class="order accent-card">
+              <div class="order-head">
+                <b>#{{ order.id.slice(-6).toUpperCase() }}</b>
+                <span class="status yellow">Pendente</span>
+              </div>
+
+              @if (order.nomeCliente) {
+                <p class="order-client">👤 {{ order.nomeCliente }}{{ order.telefoneCliente ? ' · ' + order.telefoneCliente : '' }}</p>
+              }
+
+              <div class="items">
+                @for (item of order.itens; track item.id) {
+                  <div class="item-row">
+                    <strong>{{ item.quantidade }}x {{ item.nome }}</strong>
+                    @if (item.extras.length) {
+                      <small>+ {{ item.extras.join(', ') }}</small>
+                    }
+                    @if (item.observacoes) {
+                      <small>📝 {{ item.observacoes }}</small>
+                    }
+                  </div>
+                }
+              </div>
+
+              <footer>
+                <span>💳 {{ order.pagamento }}</span>
+                <b>{{ order.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+              </footer>
+
+              <button class="btn-kitchen btn-iniciar" (click)="avancarStatus(order)">♨ Iniciar Preparo</button>
+            </article>
+          }
+        </div>
+      }
+
+      @if (preparando().length > 0) {
+        <h2 class="font-display section-title">♨ Em Preparo</h2>
+
+        <div class="orders-list">
+          @for (order of preparando(); track order.id) {
+            <article class="order accent-card orange-card">
+              <div class="order-head">
+                <b>#{{ order.id.slice(-6).toUpperCase() }}</b>
+                <span class="status orange">Preparando</span>
+              </div>
+
+              @if (order.nomeCliente) {
+                <p class="order-client">👤 {{ order.nomeCliente }}{{ order.telefoneCliente ? ' · ' + order.telefoneCliente : '' }}</p>
+              }
+
+              <div class="items">
+                @for (item of order.itens; track item.id) {
+                  <div class="item-row">
+                    <strong>{{ item.quantidade }}x {{ item.nome }}</strong>
+                    @if (item.extras.length) {
+                      <small>+ {{ item.extras.join(', ') }}</small>
+                    }
+                    @if (item.observacoes) {
+                      <small>📝 {{ item.observacoes }}</small>
+                    }
+                  </div>
+                }
+              </div>
+
+              <footer>
+                <span>💳 {{ order.pagamento }}</span>
+                <b>{{ order.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+              </footer>
+
+              <button class="btn-kitchen btn-pronto" (click)="avancarStatus(order)">✅ Marcar como Pronto</button>
+            </article>
+          }
+        </div>
+      }
+
+      @if (prontos().length > 0) {
+        <h2 class="font-display section-title">✅ Prontos para Entrega</h2>
+
+        <div class="orders-list">
+          @for (order of prontos(); track order.id) {
+            <article class="order accent-card green-card">
+              <div class="order-head">
+                <b>#{{ order.id.slice(-6).toUpperCase() }}</b>
+                <span class="status green">Pronto</span>
+              </div>
+
+              @if (order.nomeCliente) {
+                <p class="order-client">👤 {{ order.nomeCliente }}{{ order.telefoneCliente ? ' · ' + order.telefoneCliente : '' }}</p>
+              }
+
+              <p class="order-address">📍 {{ order.endereco }}</p>
+
+              <div class="items">
+                @for (item of order.itens; track item.id) {
+                  <div class="item-row">
+                    <strong>{{ item.quantidade }}x {{ item.nome }}</strong>
+                  </div>
+                }
+              </div>
+
+              <footer>
+                <span>💳 {{ order.pagamento }}</span>
+                <b>{{ order.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+              </footer>
+
+              <button class="btn wide despachar-btn" (click)="despacharParaEntregador(order)">🏍️ Despachar para Motoboy</button>
+            </article>
+          }
+        </div>
+      }
+    } @else {
+      <div class="toolbar card">
+        <label>
+          Buscar Prato
+          <input
+            class="form-control"
+            placeholder="Nome ou descrição..."
+            [ngModel]="search()"
+            (ngModelChange)="search.set($event)"
+          >
+        </label>
+
+        <label>
+          Categoria
+          <select
+            class="form-control"
+            [ngModel]="category()"
+            (ngModelChange)="category.set($event)"
+          >
+            <option>Todos</option>
+            <option>Smash Burgers</option>
+            <option>Especialidades BBQ</option>
+            <option>Acompanhamentos</option>
+            <option>Bebidas</option>
+            <option>Combos</option>
+          </select>
+        </label>
+
+        <button class="btn" (click)="openAddProduct()">+ Novo Prato</button>
+      </div>
+
+      <div class="grid products">
+        @for (product of filteredProducts(); track product.id) {
+          <article class="admin-product card" [class.inactive]="!product.active">
+            <img [src]="product.image" alt="Imagem de {{ product.name }}">
+
+            <div>
+              <span class="badge">
+                {{ product.active ? (product.badge || product.category) : 'Inativo' }}
+              </span>
+
+              <h3 class="font-display">{{ product.name }}</h3>
+              <small>{{ product.category }}</small>
+              <p>{{ product.description }}</p>
+
+              <strong class="price">
+                {{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+              </strong>
+
+              <div class="actions">
+                <button class="btn ghost" (click)="openEditProduct(product)">✎ Editar</button>
+                <button class="btn ghost" (click)="toggleProduct(product)">
+                  {{ product.active ? '♨ Desativar' : '♨ Ativar' }}
+                </button>
+                <button class="delete" (click)="deleteProduct(product)">🗑</button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+
+  @if (productModalOpen()) {
+    <div class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-chip">Urban BBQ Kitchen</span>
+            <h2 class="font-display">{{ productModalTitle }}</h2>
+            <p>Cadastre ou edite os pratos exibidos no cardápio.</p>
+          </div>
+
+          <button class="modal-close" (click)="closeProductModal()">×</button>
+        </div>
+
+        <div class="modal-preview">
+          <img [src]="productForm.image" alt="Prévia do prato">
+
+          <div>
+            <span class="badge">{{ productForm.badge || productForm.category }}</span>
+            <h3 class="font-display">{{ productForm.name || 'Nome do Prato' }}</h3>
+            <p>{{ productForm.description || 'Descrição do prato aparecerá aqui.' }}</p>
+            <strong class="price">
+              {{ productForm.price || 0 | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <label>
+            Nome do prato
+            <input [(ngModel)]="productForm.name" placeholder="Ex: Urban Especial">
+          </label>
+
+          <label>
+            Categoria
+            <select [(ngModel)]="productForm.category">
+              <option>Smash Burgers</option>
+              <option>Especialidades BBQ</option>
+              <option>Acompanhamentos</option>
+              <option>Bebidas</option>
+              <option>Combos</option>
+            </select>
+          </label>
+
+          <label>
+            Preço
+            <input type="number" step="0.01" [(ngModel)]="productForm.price" placeholder="29.90">
+          </label>
+
+          <label>
+            Selo
+            <input [(ngModel)]="productForm.badge" placeholder="Ex: Popular, Novo, Picante">
+          </label>
+
+          <label class="full">
+            URL da imagem
+            <input [(ngModel)]="productForm.image" placeholder="Cole aqui o link da imagem">
+          </label>
+
+          <label class="full">
+            Descrição
+            <textarea [(ngModel)]="productForm.description" placeholder="Descreva o prato..."></textarea>
+          </label>
+
+          <label class="toggle-line">
+            <input type="checkbox" [(ngModel)]="productForm.active">
+            Produto ativo no cardápio
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn ghost" (click)="closeProductModal()">Cancelar</button>
+          <button class="btn" (click)="saveProduct()">
+            {{ productModalMode() === 'add' ? 'Adicionar Prato' : 'Salvar Alterações' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

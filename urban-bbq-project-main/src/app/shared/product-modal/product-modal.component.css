@@ -1,0 +1,156 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .72);
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.modal {
+  width: min(560px, 96vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #140b09;
+  border: 2px solid var(--orange);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  position: relative;
+  color: var(--cream);
+}
+
+.x {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  background: transparent;
+  color: var(--cream);
+  font-size: 28px;
+  border: 0;
+  cursor: pointer;
+}
+
+.modal h2 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.modal p {
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+
+.summary {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.summary img {
+  width: 82px;
+  height: 82px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #2b1811;
+}
+
+.summary strong {
+  display: block;
+  font-size: 20px;
+}
+
+.summary span {
+  color: var(--orange);
+  font-weight: 900;
+}
+
+h3 {
+  margin: 22px 0 12px;
+}
+
+.qty-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: #24130f;
+  border: 1px solid #4d332b;
+  border-radius: 999px;
+  padding: 8px;
+}
+
+.qty-box button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--orange);
+  color: white;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.qty-box strong {
+  min-width: 26px;
+  text-align: center;
+}
+
+.extras {
+  display: grid;
+  gap: 12px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.extras label {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  background: #2a1b15;
+  border: 1px solid #4d332b;
+  border-radius: 5px;
+  padding: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.extras label.checked {
+  border-color: var(--orange);
+  background: #3a2118;
+}
+
+input {
+  accent-color: var(--orange);
+}
+
+b {
+  color: var(--orange);
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.ghost {
+  background: transparent !important;
+  color: var(--orange) !important;
+  border: 1px solid var(--orange) !important;
+}
+
+@media(max-width:560px) {
+  .actions {
+    grid-template-columns: 1fr;
+  }
+}

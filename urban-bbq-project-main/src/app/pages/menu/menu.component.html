@@ -1,0 +1,299 @@
+<section class="page-pad menu">
+  <button class="cart-floating" type="button" (click)="goToDelivery()">
+    🛒
+    @if (cartCount() > 0) {
+      <span>{{ cartCount() }}</span>
+    }
+  </button>
+
+  <div class="container intro">
+    <span class="kicker">♨ Perfeição na Brasa</span>
+    <h1 class="title">Nosso <span>Cardápio</span></h1>
+    <div class="metal-line"></div>
+
+    <p class="lead">
+      Hambúrgueres smash artesanais e churrasco autêntico, defumados à perfeição em nossa dark kitchen industrial.
+    </p>
+
+    <div class="filters">
+      @for (cat of categories; track cat) {
+        <button
+          type="button"
+          class="btn secondary"
+          [class.active]="category() === cat"
+          (click)="category.set(cat)"
+        >
+          {{ cat }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- CORREÇÃO: products() com parênteses pois agora é um computed signal -->
+  <!-- CORREÇÃO: loading="lazy" nas imagens para não carregar tudo de uma vez -->
+  <div class="container products">
+    @for (product of products(); track product.id) {
+      <article class="product-card">
+        <img
+          class="product-img"
+          [src]="product.image || fallbackImage"
+          [alt]="product.name"
+          (error)="fixImage($event)"
+        >
+
+        <div class="product-body">
+          <h3 class="font-display">{{ product.name }}</h3>
+          <span class="category">{{ product.category }}</span>
+          <p>{{ product.description }}</p>
+
+          <strong class="price">
+            {{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+          </strong>
+
+          <button class="btn" type="button" (click)="openCustomize(product)">
+            + Adicionar
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+</section>
+
+@if (customizeOpen && selectedProduct) {
+  <div class="modal-backdrop">
+    <section class="customize-modal">
+      <button class="modal-close" type="button" (click)="closeCustomize()">×</button>
+
+      <span class="modal-chip">Personalização</span>
+
+      <h2 class="font-display modal-title">
+        {{ selectedProduct.name }}
+      </h2>
+
+      <p class="modal-subtitle">
+        Escolha quantidade, extras e observações.
+      </p>
+
+      <div class="custom-summary">
+        <img
+          [src]="selectedProduct.image || fallbackImage"
+          [alt]="selectedProduct.name"
+          (error)="fixImage($event)"
+        >
+
+        <div>
+          <strong>{{ selectedProduct.name }}</strong>
+          <span>{{ selectedProduct.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+        </div>
+      </div>
+
+      <h3>Quantidade</h3>
+
+      <div class="custom-qty">
+        <button type="button" (click)="decreaseCustomize()">−</button>
+        <strong>{{ quantity }}</strong>
+        <button type="button" (click)="increaseCustomize()">+</button>
+      </div>
+
+      <h3>Extras</h3>
+
+      <div class="extras-list">
+        @for (extra of extras; track extra.name) {
+          <button
+            type="button"
+            class="extra-option"
+            [class.checked]="isExtraSelected(extra.name)"
+            (click)="toggleExtra(extra.name)"
+          >
+            <span>{{ isExtraSelected(extra.name) ? '✓' : '+' }}</span>
+            <b>{{ extra.name }}</b>
+            <small>{{ extra.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</small>
+          </button>
+        }
+      </div>
+
+      <h3>Observações</h3>
+
+      <textarea
+        rows="4"
+        placeholder="Ex: sem cebola, ponto da carne bem passado..."
+        [(ngModel)]="notes"
+      ></textarea>
+
+      <div class="modal-actions">
+        <button class="btn ghost" type="button" (click)="closeCustomize()">Cancelar</button>
+        <button class="btn" type="button" (click)="addToCart()">Adicionar ao Carrinho</button>
+      </div>
+    </section>
+  </div>
+}
+
+@if (cartOpen) {
+  <div class="cart-backdrop" (click)="cartOpen = false"></div>
+
+  <aside class="cart-drawer">
+    <div class="cart-head">
+      <span class="cart-chip">Urban BBQ</span>
+      <h2 class="font-display">Seu Carrinho</h2>
+      <button class="cart-close" type="button" (click)="cartOpen = false">×</button>
+    </div>
+
+    @if (storage.cart().length === 0) {
+      <div class="empty-cart">
+        <h3>Seu carrinho está vazio</h3>
+        <p>Adicione um prato do cardápio para começar.</p>
+      </div>
+    } @else {
+      <div class="cart-items">
+        @for (item of storage.cart(); track $index) {
+          <article class="cart-item-fixed">
+            <img
+              class="cart-img-fixed"
+              [src]="item.product.image || fallbackImage"
+              [alt]="item.product.name"
+              loading="lazy"
+              (error)="fixImage($event)"
+            >
+
+            <div class="cart-content-fixed">
+              <h3>{{ item.product.name }}</h3>
+
+              <strong>
+                {{ item.product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+              </strong>
+
+              @if (item.extras.length > 0) {
+                <p>Extras: {{ item.extras.join(', ') }}</p>
+              }
+
+              @if (item.notes) {
+                <p>Obs: {{ item.notes }}</p>
+              }
+
+              <div class="qty-fixed">
+                <button type="button" (click)="decreaseCartItem($index)">−</button>
+                <span>{{ item.quantity }}</span>
+                <button type="button" (click)="increaseCartItem($index)">+</button>
+              </div>
+            </div>
+
+            <button class="remove-fixed" type="button" (click)="removeCartItem($index)">🗑</button>
+          </article>
+        }
+      </div>
+
+      <div class="cart-summary">
+        <p>
+          <span>Subtotal</span>
+          <b>{{ subtotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+        </p>
+
+        <p>
+          <span>Entrega</span>
+          <b>{{ deliveryFee() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+        </p>
+
+        <p class="total">
+          <span>Total</span>
+          <b>{{ total() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+        </p>
+
+        <button class="btn checkout-btn" type="button" (click)="goToDelivery()">
+          Finalizar Pedido
+        </button>
+      </div>
+    }
+  </aside>
+}
+
+@if (checkoutOpen) {
+  <div class="modal-backdrop">
+    <div class="checkout-modal">
+      <button class="modal-close" type="button" (click)="checkoutOpen = false">×</button>
+
+      <span class="modal-chip">Finalizar Pedido</span>
+      <h2 class="font-display">Checkout</h2>
+
+      <section class="checkout-box">
+        <h3>Endereço de entrega</h3>
+
+        <label>
+          <input
+            type="radio"
+            name="address"
+            value="Casa - Rua Augusta, 1234, Apto 56"
+            [(ngModel)]="selectedAddress"
+          >
+          Casa - Rua Augusta, 1234, Apto 56
+        </label>
+
+        <label>
+          <input
+            type="radio"
+            name="address"
+            value="Trabalho - Av. Paulista, 1000, 10º andar"
+            [(ngModel)]="selectedAddress"
+          >
+          Trabalho - Av. Paulista, 1000, 10º andar
+        </label>
+      </section>
+
+      <section class="checkout-box">
+        <h3>Forma de pagamento</h3>
+
+        <label>
+          <input type="radio" name="payment" value="Pix" [(ngModel)]="paymentMethod">
+          Pix
+        </label>
+
+        <label>
+          <input type="radio" name="payment" value="Cartão na entrega" [(ngModel)]="paymentMethod">
+          Cartão na entrega
+        </label>
+
+        <label>
+          <input type="radio" name="payment" value="Dinheiro" [(ngModel)]="paymentMethod">
+          Dinheiro
+        </label>
+      </section>
+
+      <section class="checkout-box order-review">
+        <h3>Resumo</h3>
+
+        @for (item of storage.cart(); track $index) {
+          <p>
+            <span>{{ item.quantity }}x {{ item.product.name }}</span>
+            <b>{{ item.product.price * item.quantity | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+          </p>
+        }
+
+        <hr>
+
+        <p>
+          <span>Subtotal</span>
+          <b>{{ subtotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+        </p>
+
+        <p>
+          <span>Entrega</span>
+          <b>{{ deliveryFee() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+        </p>
+
+        <p class="checkout-total">
+          <span>Total</span>
+          <b>{{ total() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+        </p>
+      </section>
+
+      <div class="modal-actions">
+        <button class="btn ghost" type="button" (click)="checkoutOpen = false; cartOpen = true">
+          Voltar
+        </button>
+
+        <button class="btn" type="button" (click)="confirmOrder()" [disabled]="isConfirming">
+          {{ isConfirming ? 'Processando...' : 'Confirmar Pedido' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

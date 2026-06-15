@@ -1,0 +1,59 @@
+@if (product) {
+  <div class="overlay">
+    <section class="modal">
+      <button class="x" type="button" (click)="closeModal()">×</button>
+
+      <h2 class="font-display">Personalize seu {{ product.name }}</h2>
+      <p>Adicione extras e faça observações para seu pedido.</p>
+
+      <div class="summary">
+        <img [src]="product.image" [alt]="product.name">
+
+        <div>
+          <strong class="font-display">{{ product.name }}</strong>
+          <span>{{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+        </div>
+      </div>
+
+      <h3>Quantidade</h3>
+
+      <div class="qty-box">
+        <button type="button" (click)="decrease()">−</button>
+        <strong>{{ quantity }}</strong>
+        <button type="button" (click)="increase()">+</button>
+      </div>
+
+      <h3>Extras</h3>
+
+      <div class="extras">
+        @for (extra of extras; track extra.name) {
+          <label [class.checked]="selected.has(extra.name)">
+            <input
+              type="checkbox"
+              [checked]="selected.has(extra.name)"
+              (change)="toggle(extra.name)"
+            >
+
+            <span>{{ extra.name }}</span>
+
+            <b>+ {{ extra.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+          </label>
+        }
+      </div>
+
+      <h3>Observações</h3>
+
+      <textarea
+        class="form-control"
+        [(ngModel)]="notes"
+        rows="4"
+        placeholder="Ex: sem alface, mais queijo, tirar cebola, ponto da carne bem passado..."
+      ></textarea>
+
+      <div class="actions">
+        <button class="btn ghost" type="button" (click)="closeModal()">Cancelar</button>
+        <button class="btn" type="button" (click)="add()">Adicionar ao Carrinho</button>
+      </div>
+    </section>
+  </div>
+}

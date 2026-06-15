@@ -1,0 +1,86 @@
+<section class="page-pad login-page">
+  <div class="container demo-login">
+
+    @if (!telaReset) {
+      <div class="login-logo">♨</div>
+      <h1 class="font-display">Login</h1>
+      <p class="subtitle">Acesse sua conta na Hamburgueria do Israel</p>
+
+      <form class="login-panel" (ngSubmit)="entrar()">
+        <label>
+          Endereço de Email
+          <div class="input-wrap">
+            <span>✉</span>
+            <input type="email" name="email" [(ngModel)]="email" placeholder="seu@email.com" />
+          </div>
+        </label>
+
+        <label>
+          Senha
+          <div class="input-wrap">
+            <span>🔒</span>
+            <input type="password" name="senha" [(ngModel)]="senha" placeholder="••••••••" />
+          </div>
+        </label>
+
+        <div class="esqueci-wrap">
+          <button type="button" class="link-esqueci-inline" (click)="abrirReset()">
+            Esqueci minha senha
+          </button>
+        </div>
+
+        @if (erro) {
+          <p class="erro-msg">{{ erro }}</p>
+        }
+
+        <button class="primary-login" type="submit" [disabled]="carregando">
+          {{ carregando ? 'Entrando...' : 'Entrar' }}
+        </button>
+
+        <div class="divider"></div>
+        <p class="link-cadastro">Não tem uma conta? <a routerLink="/cadastro">Cadastre-se</a></p>
+      </form>
+    }
+
+    @if (telaReset) {
+      <div class="login-logo">🔑</div>
+      <h1 class="font-display">Redefinir Senha</h1>
+      <p class="subtitle">Digite seu e-mail e enviaremos um link para criar uma nova senha.</p>
+
+      <div class="login-panel">
+
+        @if (!resetEnviado) {
+          <label>
+            Seu E-mail
+            <div class="input-wrap">
+              <span>✉</span>
+              <input type="email" name="emailReset" [(ngModel)]="emailReset" placeholder="seu@email.com" (keydown.enter)="enviarReset()" />
+            </div>
+          </label>
+
+          @if (erroReset) {
+            <p class="erro-msg">{{ erroReset }}</p>
+          }
+
+          <button class="primary-login" type="button" (click)="enviarReset()" [disabled]="enviandoReset">
+            {{ enviandoReset ? 'Enviando...' : 'Enviar Link de Redefinição' }}
+          </button>
+        }
+
+        @if (resetEnviado) {
+          <div class="reset-sucesso">
+            <span class="reset-icone">✅</span>
+            <h3 class="font-display">E-mail enviado!</h3>
+            <p>Verifique sua caixa de entrada em <strong>{{ emailReset }}</strong> e clique no link para criar uma nova senha.</p>
+          </div>
+        }
+
+        <button type="button" class="link-esqueci" (click)="fecharReset()">
+          ← Voltar para o login
+        </button>
+
+      </div>
+    }
+
+  </div>
+</section>

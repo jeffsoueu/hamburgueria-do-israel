@@ -1,0 +1,12 @@
+<section class="hero">
+  <div class="container hero-inner">
+    <span class="kicker">▤ Dark Kitchen Industrial</span>
+    <h1 class="font-display">Urban <span>Barbecue House</span></h1>
+    <div class="metal-line"></div>
+    <p>Hambúrgueres smash artesanais e churrasco autêntico defumado em nossa churrascaria urbana de tijolos expostos.</p>
+    <div class="hero-actions"><a class="btn" routerLink="/cardapio">♨ Fazer Pedido</a><a class="btn secondary" routerLink="/nossa-historia">Nossa História</a></div>
+  </div>
+</section>
+<section class="section choose"><div class="container"><span class="chip">Nossos Diferenciais</span><h2 class="title">Por que nos <span>escolher</span></h2><p class="lead">Não somos apenas mais uma hamburgueria. Somos uma churrascaria urbana industrial.</p><div class="features grid"><article><b>♨</b><h3 class="font-display">Perfeição na Brasa</h3><p>Cada hambúrguer é preparado com paixão e grelhado em fogo real.</p></article><article><b>◷</b><h3 class="font-display">Entrega Rápida</h3><p>Tempo médio de entrega de 35 a 45 minutos com rastreamento.</p></article><article class="tilt"><b>👨‍🍳</b><h3 class="font-display">Mestres da Parrilla</h3><p>Equipe com mais de 20 anos de experiência em BBQ e hambúrgueres.</p></article><article><b>🏅</b><h3 class="font-display">Qualidade Premium</h3><p>Ingredientes selecionados: carne Angus, pães artesanais e produtos frescos.</p></article></div></div></section>
+<section class="section exclusive"><div class="container"><span class="kicker">Favoritos da Casa</span><h2 class="title">Pratos <span>Exclusivos</span></h2><p class="lead">Nossas criações mais populares na parrilla de tijolos.</p><div class="grid products">@for (item of featured; track item.id) { <app-product-card [product]="item" /> }</div></div></section>
+<section class="section cta"><div class="container cta-box"><div>🚚</div><h2 class="font-display">Com fome?<br><span>Peça agora!</span></h2><div class="metal-line"></div><p>Entrega rápida • Rastreamento em tempo real • Pedido mínimo R$ 25</p><a class="btn secondary" routerLink="/cardapio">Ver Cardápio Completo</a></div></section>

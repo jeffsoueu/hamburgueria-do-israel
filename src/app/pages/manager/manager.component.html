@@ -1,0 +1,287 @@
+<section class="page-pad manager-page">
+  <div class="container">
+    <div class="head">
+      <div>
+        <h1 class="font-display">♨ Painel Gerencial</h1>
+        <p>Controle completo das operações do restaurante</p>
+      </div>
+      <a class="btn" routerLink="/cozinha">👨‍🍳 Gestão da Cozinha</a>
+    </div>
+
+    <div class="kpis">
+      <article class="card"><span>Receita Total</span><strong>{{ totalReceita() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong><small>todos os pedidos</small></article>
+      <article class="card"><span>Total de Pedidos</span><strong>{{ orders().length }}</strong><small>{{ pedidosPendentes() }} pendentes</small></article>
+      <article class="card"><span>Ticket Médio</span><strong>{{ ticketMedio() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong><small>por pedido</small></article>
+      <article class="card"><span>Itens com Estoque Baixo</span><strong class="alert">1</strong><small>Precisa repor</small></article>
+    </div>
+
+    <div class="tabs">
+      @for (item of tabs; track item) {
+        <button class="tab" [class.active]="tab() === item" (click)="tab.set(item)">
+          {{ item }}
+        </button>
+      }
+    </div>
+
+    <section class="content card">
+      @switch (tab()) {
+        @case ('Análises') {
+          <h2 class="font-display">Pedidos Recentes</h2>
+
+          @if (orders().length === 0) {
+            <p style="color:var(--muted);padding:24px 0">Nenhum pedido registrado ainda.</p>
+          } @else {
+            <table class="table">
+              <tr><th>ID</th><th>Itens</th><th>Pagamento</th><th>Total</th><th>Status</th><th>Ação</th></tr>
+              @for (order of orders(); track order.id) {
+                <tr>
+                  <td><b>#{{ order.id.slice(-6).toUpperCase() }}</b></td>
+                  <td>{{ orderItemsSummary(order) }}</td>
+                  <td>{{ order.pagamento }}</td>
+                  <td>{{ order.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+                  <td><span [class]="'status ' + orderStatusClass(order.status)">{{ order.status }}</span></td>
+                  <td>
+                    @if (order.status !== 'Entregue') {
+                      <button class="btn mini" (click)="advanceOrder(order)">Avançar</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </table>
+          }
+        }
+
+        @case ('Estoque') {
+          <h2 class="font-display">Controle de Estoque</h2>
+
+          <table class="table">
+            <tr><th>Item</th><th>Categoria</th><th>Quantidade</th><th>Estoque Mínimo</th><th>Fornecedor</th><th>Status</th></tr>
+            <tr><td><b>Beef Patties</b></td><td>Carne</td><td>120 un.</td><td>50 un.</td><td>Prime Angus</td><td><span class="status green">Em Estoque</span></td></tr>
+            <tr><td><b>Bacon</b></td><td>Carne</td><td>8 kg</td><td>12 kg</td><td>Prime Angus</td><td><span class="status orange">Baixo</span></td></tr>
+          </table>
+        }
+
+        @case ('Fornecedores') {
+          <div class="section-title-row">
+            <h2 class="font-display">Gestão de Fornecedores</h2>
+            <button class="btn mini" (click)="openAddSupplier()">+ Adicionar Fornecedor</button>
+          </div>
+
+          <table class="table">
+            <tr><th>Nome</th><th>Categoria</th><th>Contato</th><th>Última Entrega</th><th>Próxima Entrega</th><th>Ações</th></tr>
+
+            @for (supplier of suppliers(); track supplier.name) {
+              <tr>
+                <td><b>{{ supplier.name }}</b></td>
+                <td>{{ supplier.category }}</td>
+                <td>{{ supplier.contact }}</td>
+                <td>{{ supplier.last }}</td>
+                <td>{{ supplier.next }}</td>
+                <td class="row-actions">
+                  <button class="outline" (click)="openEditSupplier(supplier)">✎</button>
+                  <button class="danger" (click)="deleteSupplier(supplier)">🗑</button>
+                </td>
+              </tr>
+            }
+          </table>
+        }
+
+        @case ('Entregadores') {
+          <div class="section-title-row">
+            <h2 class="font-display">Gestão de Entregadores</h2>
+            <button class="btn mini" (click)="openAddDriver()">+ Adicionar Entregador</button>
+          </div>
+
+          <table class="table">
+            <tr><th>Nome</th><th>Telefone</th><th>Status</th><th>Pedidos Hoje</th><th>Avaliação</th><th>Ações</th></tr>
+
+            @for (driver of drivers(); track driver.name) {
+              <tr>
+                <td><b>{{ driver.name }}</b></td>
+                <td>{{ driver.phone }}</td>
+                <td><span [class]="'status ' + driverStatusClass(driver.status)">{{ driver.status }}</span></td>
+                <td>{{ driver.ordersToday }}</td>
+                <td>⭐ {{ driver.rating }}</td>
+                <td class="row-actions">
+                  <button class="outline" (click)="openEditDriver(driver)">✎</button>
+                  <button class="danger" (click)="deleteDriver(driver)">🗑</button>
+                </td>
+              </tr>
+            }
+          </table>
+        }
+
+        @case ('Controle de Ponto') {
+          <div class="section-title-row">
+            <h2 class="font-display">Controle de Ponto</h2>
+            <button class="btn mini" (click)="openAddEmployee()">+ Adicionar Funcionário</button>
+          </div>
+
+          <table class="table">
+            <tr><th>Funcionário</th><th>Cargo</th><th>Entrada</th><th>Saída</th><th>Status</th><th>Ações</th></tr>
+
+            @for (employee of employees(); track employee.name) {
+              <tr>
+                <td><b>{{ employee.name }}</b></td>
+                <td>{{ employee.role }}</td>
+                <td>{{ employee.entry }}</td>
+                <td>{{ employee.exit }}</td>
+                <td><span [class]="'status ' + employeeStatusClass(employee.status)">{{ employee.status }}</span></td>
+                <td class="row-actions">
+                  <button class="btn mini" (click)="registerExit(employee)">Saída</button>
+                  <button class="outline" (click)="openEditEmployee(employee)">✎</button>
+                  <button class="danger" (click)="deleteEmployee(employee)">🗑</button>
+                </td>
+              </tr>
+            }
+          </table>
+        }
+
+        @case ('Editor de Cardápio') {
+          <h2 class="font-display">Editor de Cardápio</h2>
+          <a class="btn" routerLink="/cozinha">Abrir Gestão do Cardápio</a>
+        }
+
+        @case ('Cupons') {
+          <div class="section-title-row">
+            <h2 class="font-display">🏷️ Cupons de Desconto</h2>
+            @if (!showCouponForm()) {
+              <button class="btn mini" (click)="abrirFormCupom()">+ Novo Cupom</button>
+            }
+          </div>
+
+          @if (showCouponForm()) {
+            <div class="coupon-form-card">
+              <h3 class="font-display">{{ editingCouponId ? 'Editar Cupom' : 'Novo Cupom' }}</h3>
+              <div class="coupon-form-grid">
+                <label>
+                  Código do Cupom
+                  <input [(ngModel)]="couponForm.codigo" placeholder="Ex: PROMO20" style="text-transform:uppercase">
+                </label>
+                <label>
+                  Tipo de Desconto
+                  <select [(ngModel)]="couponForm.tipo">
+                    <option value="percentual">Percentual (%)</option>
+                    <option value="fixo">Valor Fixo (R$)</option>
+                  </select>
+                </label>
+                <label>
+                  Desconto ({{ couponForm.tipo === 'percentual' ? '%' : 'R$' }})
+                  <input type="number" [(ngModel)]="couponForm.desconto" min="1" step="1">
+                </label>
+                <label>
+                  Status
+                  <select [(ngModel)]="couponForm.ativo">
+                    <option [ngValue]="true">Ativo</option>
+                    <option [ngValue]="false">Inativo</option>
+                  </select>
+                </label>
+              </div>
+              <div class="coupon-form-actions">
+                <button class="btn ghost" (click)="fecharFormCupom()">Cancelar</button>
+                <button class="btn" (click)="salvarCupom()">{{ editingCouponId ? 'Salvar Alterações' : 'Criar Cupom' }}</button>
+              </div>
+            </div>
+          }
+
+          @if (coupons().length === 0 && !showCouponForm()) {
+            <p style="color:var(--muted);padding:24px 0">Nenhum cupom criado ainda.</p>
+          }
+
+          <table class="table" style="margin-top:16px">
+            <tr><th>Código</th><th>Tipo</th><th>Desconto</th><th>Status</th><th>Ações</th></tr>
+            @for (coupon of coupons(); track coupon.id) {
+              <tr>
+                <td><b>{{ coupon.codigo }}</b></td>
+                <td>{{ coupon.tipo === 'percentual' ? 'Percentual' : 'Valor Fixo' }}</td>
+                <td>{{ coupon.tipo === 'percentual' ? coupon.desconto + '%' : 'R$ ' + coupon.desconto.toFixed(2) }}</td>
+                <td>
+                  <span class="status" [class]="coupon.ativo ? 'green' : 'gray'">
+                    {{ coupon.ativo ? 'Ativo' : 'Inativo' }}
+                  </span>
+                </td>
+                <td class="row-actions">
+                  <button class="btn mini" (click)="toggleCoupon(coupon)">{{ coupon.ativo ? 'Desativar' : 'Ativar' }}</button>
+                  <button class="outline" (click)="abrirFormCupom(coupon)">✎</button>
+                  <button class="danger" (click)="deleteCoupon(coupon)">🗑</button>
+                </td>
+              </tr>
+            }
+          </table>
+        }
+      }
+    </section>
+  </div>
+
+  @if (modalOpen()) {
+    <div class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-chip">Hamburgueria do Israel</span>
+            <h2 class="font-display">{{ modalTitle }}</h2>
+            <p>Preencha os dados abaixo.</p>
+          </div>
+
+          <button class="modal-close" (click)="closeModal()">×</button>
+        </div>
+
+        <div class="modal-body">
+          @if (modalType() === 'supplier') {
+            <label>Nome <input [(ngModel)]="form.name" placeholder="Ex: Prime Angus"></label>
+            <label>Categoria <input [(ngModel)]="form.category" placeholder="Ex: Carnes"></label>
+            <label>Contato <input [(ngModel)]="form.contact" placeholder="(11) 99999-0000"></label>
+            <label>Última entrega <input type="date" [(ngModel)]="form.last"></label>
+            <label>Próxima entrega <input [(ngModel)]="form.next" placeholder="A combinar"></label>
+          }
+
+          @if (modalType() === 'driver') {
+            <label>Nome <input [(ngModel)]="form.name" placeholder="Ex: Carlos Silva"></label>
+            <label>Telefone <input [(ngModel)]="form.phone" placeholder="(11) 99999-0000"></label>
+            <label>Status
+              <select [(ngModel)]="form.status">
+                <option>Disponível</option>
+                <option>Ocupada</option>
+                <option>Offline</option>
+              </select>
+            </label>
+            <label>Pedidos Hoje <input type="number" [(ngModel)]="form.ordersToday"></label>
+            <label>Avaliação <input type="number" step="0.1" [(ngModel)]="form.rating"></label>
+          }
+
+          @if (modalType() === 'employee') {
+            <label>Nome <input [(ngModel)]="form.name" placeholder="Ex: Lucas Andrade"></label>
+            <label>Cargo <input [(ngModel)]="form.role" placeholder="Ex: Chapeiro"></label>
+            <label>Entrada <input [(ngModel)]="form.entry" placeholder="17:58"></label>
+            <label>Saída <input [(ngModel)]="form.exit" placeholder="-"></label>
+            <label>Status
+              <select [(ngModel)]="form.status">
+                <option>Trabalhando</option>
+                <option>Atrasado</option>
+                <option>Finalizado</option>
+              </select>
+            </label>
+          }
+
+          @if (modalType() === 'promotion') {
+            <label>Nome <input [(ngModel)]="form.title" placeholder="Ex: Especial de Fim de Semana"></label>
+            <label class="full">Detalhes <textarea [(ngModel)]="form.details" placeholder="Ex: 20% OFF sábado e domingo"></textarea></label>
+            <label>Status
+              <select [(ngModel)]="form.active">
+                <option [ngValue]="true">Ativa</option>
+                <option [ngValue]="false">Inativa</option>
+              </select>
+            </label>
+          }
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn ghost" (click)="closeModal()">Cancelar</button>
+          <button class="btn" (click)="saveModal()">
+            {{ modalMode() === 'add' ? 'Adicionar' : 'Salvar Alterações' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>

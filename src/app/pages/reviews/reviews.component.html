@@ -1,0 +1,74 @@
+<section class="page-pad">
+  <div class="container intro">
+    <span class="kicker">★ Avaliações dos Clientes</span>
+    <h1 class="title">O que nossos clientes <span>dizem</span></h1>
+    <p class="lead">Feedback real de quem já pediu na Hamburgueria do Israel.</p>
+  </div>
+
+  <div class="container rating-box accent-card">
+    <div class="score">
+      <strong>{{ score() }}</strong>
+      <div class="stars">★★★★★</div>
+      <p>Baseado em {{ reviews().length }} avaliações</p>
+    </div>
+    <div class="bars">
+      @for (bar of ratingBars(); track bar.star) {
+        <div>
+          <b>{{ bar.star }} ★</b>
+          <span><i [style.width.%]="bar.pct"></i></span>
+          <em>{{ bar.count }}</em>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="container list">
+    @for (review of reviews(); track review.id) {
+      <article class="review card">
+        <div class="avatar">{{ review.initials }}</div>
+        <div>
+          <strong class="font-display">{{ review.name }}</strong>
+          <small>{{ review.criadoEm }}</small>
+          <p>{{ review.text }}</p>
+          <button (click)="marcarUtil(review)">♧ Útil ({{ review.helpful }})</button>
+        </div>
+        <div class="review-stars">
+          @for (_ of stars(review.rating); track $index) { ★ }
+        </div>
+      </article>
+    }
+  </div>
+
+  <div class="container form accent-card">
+    <h2 class="font-display">★ Deixe sua avaliação</h2>
+
+    <label>Sua nota</label>
+    <div class="choose-stars">
+      @for (n of [1,2,3,4,5]; track n) {
+        <button [class.active]="rating() >= n" (click)="rating.set(n)">★</button>
+      }
+    </div>
+
+    <label>Sua avaliação</label>
+    <textarea
+      class="form-control"
+      [(ngModel)]="text"
+      rows="5"
+      [disabled]="!auth.currentUser()"
+      placeholder="Conte sua experiência na Hamburgueria do Israel...">
+    </textarea>
+
+    @if (auth.currentUser()) {
+      <button class="btn" (click)="submit()" [disabled]="enviando || !text.trim()">
+        {{ enviando ? 'Enviando...' : '★ Enviar Avaliação' }}
+      </button>
+    } @else {
+      <button class="btn" disabled>★ Enviar Avaliação</button>
+      <div class="login-prompt">
+        <span>🔒</span>
+        <p>Você precisa estar logado para enviar uma avaliação.</p>
+        <a routerLink="/login">Entrar na conta →</a>
+      </div>
+    }
+  </div>
+</section>

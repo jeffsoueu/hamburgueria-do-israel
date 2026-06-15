@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" fill="none">
+  <!-- Background -->
+  <rect width="52" height="52" rx="12" fill="#1a0e08"/>
+  <rect x="1.5" y="1.5" width="49" height="49" rx="11" stroke="#e07830" stroke-width="1.5"/>
+
+  <!-- Top bun dome -->
+  <path d="M10 26 C10 14 42 14 42 26 Z" fill="#e07830"/>
+  <!-- Top bun flat base -->
+  <rect x="10" y="25" width="32" height="4" rx="1" fill="#c05818"/>
+
+  <!-- Sesame seeds -->
+  <ellipse cx="21" cy="20" rx="2.2" ry="1.3" fill="#c05818" transform="rotate(-12,21,20)"/>
+  <ellipse cx="30" cy="18" rx="2.2" ry="1.3" fill="#c05818"/>
+  <ellipse cx="38" cy="21" rx="2.2" ry="1.3" fill="#c05818" transform="rotate(12,38,21)"/>
+
+  <!-- Cheese layer -->
+  <rect x="9" y="29" width="34" height="2.5" rx="1" fill="#f5a623"/>
+  <!-- Cheese drips -->
+  <rect x="12" y="31.5" width="3" height="2" rx="1" fill="#f5a623"/>
+  <rect x="31" y="31.5" width="3" height="2" rx="1" fill="#f5a623"/>
+
+  <!-- Patty -->
+  <rect x="8" y="31" width="36" height="5.5" rx="2.8" fill="#6b2f14"/>
+
+  <!-- Bottom bun -->
+  <rect x="10" y="37" width="32" height="5" rx="2.5" fill="#e07830"/>
+  <!-- Bottom bun underside -->
+  <path d="M10 42 Q26 48 42 42 Q26 47 10 42 Z" fill="#c05818"/>
+</svg>

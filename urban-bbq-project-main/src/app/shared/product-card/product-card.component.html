@@ -1,0 +1,29 @@
+<article class="product card">
+  <div class="image">
+    <img
+      [src]="product.image"
+      [alt]="product.name"
+      loading="lazy"
+    >
+
+    @if (product.badge) {
+      <span class="badge">{{ product.badge }}</span>
+    }
+  </div>
+
+  <div class="body">
+    <h3 class="font-display">{{ product.name }}</h3>
+
+    <span class="category">{{ product.category }}</span>
+
+    <p>{{ product.description }}</p>
+
+    <strong class="price">
+      {{ product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+    </strong>
+
+    <button class="btn" type="button" (click)="add.emit(product)">
+      + Adicionar
+    </button>
+  </div>
+</article>

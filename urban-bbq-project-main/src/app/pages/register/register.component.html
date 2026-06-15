@@ -1,0 +1,52 @@
+<section class="page-pad login-page">
+  <div class="container demo-login">
+    <div class="login-logo">♨</div>
+    <h1 class="font-display">Cadastro</h1>
+    <p class="subtitle">Crie sua conta Urban BBQ</p>
+
+    <form class="login-panel" (ngSubmit)="cadastrar()">
+      <label>
+        Nome Completo
+        <div class="input-wrap">
+          <span>👤</span>
+          <input type="text" name="nome" [(ngModel)]="nome" placeholder="Seu nome completo" />
+        </div>
+      </label>
+
+      <label>
+        Endereço de Email
+        <div class="input-wrap">
+          <span>✉</span>
+          <input type="email" name="email" [(ngModel)]="email" placeholder="seu@email.com" />
+        </div>
+      </label>
+
+      <label>
+        Senha
+        <div class="input-wrap">
+          <span>🔒</span>
+          <input type="password" name="senha" [(ngModel)]="senha" placeholder="Mínimo 6 caracteres" />
+        </div>
+      </label>
+
+      <label>
+        Confirmar Senha
+        <div class="input-wrap">
+          <span>🔒</span>
+          <input type="password" name="confirmarSenha" [(ngModel)]="confirmarSenha" placeholder="Repita a senha" />
+        </div>
+      </label>
+
+      @if (erro) {
+        <p class="erro-msg">{{ erro }}</p>
+      }
+
+      <button class="primary-login" type="submit" [disabled]="carregando">
+        {{ carregando ? 'Criando conta...' : '♨ Criar Conta' }}
+      </button>
+
+      <div class="divider"></div>
+      <p class="link-login">Já tem uma conta? <a routerLink="/login">Entrar</a></p>
+    </form>
+  </div>
+</section>
