@@ -21,3 +21,4 @@
 .use-new-btn{background:transparent;border:1px solid rgba(255,255,255,.15);color:var(--muted);padding:10px 16px;border-radius:6px;cursor:pointer;font-weight:900;font-size:13px;width:100%;margin-top:4px;transition:border-color .2s,color .2s}
 .use-new-btn:hover{border-color:var(--orange);color:var(--orange)}
 .back-btn{margin-top:14px}
+.minimo-alerta{color:#f59e0b;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);border-radius:6px;padding:10px 14px;margin:16px 0 16px;font-size:14px;font-weight:700}

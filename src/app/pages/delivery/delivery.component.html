@@ -32,7 +32,10 @@
         }
         <strong>Total</strong><strong>{{total() | currency:'BRL':'symbol':'1.2-2':'pt-BR'}}</strong>
       </div>
-      <button class="btn" (click)="step.set(2)">Continuar</button>
+      @if (subtotal() > 0 && subtotal() < PEDIDO_MINIMO) {
+        <p class="minimo-alerta">⚠ Pedido mínimo: R$ {{ PEDIDO_MINIMO.toFixed(2).replace('.', ',') }} — faltam R$ {{ (PEDIDO_MINIMO - subtotal()).toFixed(2).replace('.', ',') }}</p>
+      }
+      <button class="btn" (click)="irParaEndereco()">Continuar</button>
     }
   </div>
 }

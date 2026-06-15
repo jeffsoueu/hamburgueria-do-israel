@@ -120,6 +120,16 @@ export class DeliveryComponent implements OnInit {
     return `${this.rua}, ${this.numero}${comp} - ${this.bairro}, ${this.cidade} - CEP ${this.cep}`;
   }
 
+  readonly PEDIDO_MINIMO = 20;
+
+  irParaEndereco(): void {
+    if (this.subtotal() < this.PEDIDO_MINIMO) {
+      this.toast.error(`Pedido mínimo é R$ ${this.PEDIDO_MINIMO.toFixed(2).replace('.', ',')}. Adicione mais itens para continuar.`);
+      return;
+    }
+    this.step.set(2);
+  }
+
   async avancarParaPagamento(): Promise<void> {
     if (this.salvarEndereco) {
       const user = this.auth.currentUser();
