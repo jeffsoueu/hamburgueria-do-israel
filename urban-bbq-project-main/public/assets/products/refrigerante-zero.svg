@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="650" viewBox="0 0 900 650">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#42170d"/>
+      <stop offset="45%" stop-color="#120605"/>
+      <stop offset="100%" stop-color="#ff5a00"/>
+    </linearGradient>
+    <radialGradient id="fire" cx="50%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#ffb36b" stop-opacity="0.95"/>
+      <stop offset="42%" stop-color="#ff5a00" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000" flood-opacity=".75"/>
+    </filter>
+  </defs>
+  <rect width="900" height="650" fill="url(#bg)"/>
+  <rect x="28" y="28" width="844" height="594" fill="#160907" opacity=".62" stroke="#ff5a00" stroke-width="6"/>
+  <circle cx="450" cy="230" r="190" fill="url(#fire)"/>
+  <g filter="url(#shadow)">
+    <rect x="235" y="205" width="430" height="95" rx="48" fill="#d47b31"/>
+    <rect x="210" y="285" width="480" height="68" rx="34" fill="#2b120a"/>
+    <rect x="235" y="355" width="430" height="80" rx="40" fill="#ffb45d"/>
+    <rect x="260" y="435" width="380" height="50" rx="25" fill="#7b2e18"/>
+  </g>
+  <text x="50%" y="355" text-anchor="middle" font-size="54" font-weight="900" fill="#fff7e8" font-family="Arial Black, Impact, sans-serif">REFRIGERANTE</text>
+<text x="50%" y="419" text-anchor="middle" font-size="54" font-weight="900" fill="#fff7e8" font-family="Arial Black, Impact, sans-serif">ZERO</text>
+  <text x="50%" y="560" text-anchor="middle" font-size="26" font-weight="800" fill="#ffb36b" font-family="Arial, sans-serif">Drink • Urban Barbecue House</text>
+</svg>

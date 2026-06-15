@@ -1,0 +1,357 @@
+<section class="page-pad">
+  <div class="container">
+    <h1 class="font-display">♨ Minha Conta</h1>
+
+    @if (profile()) {
+      <p class="welcome">Olá, <strong>{{ profile()!.nome || profile()!.email }}</strong>! Bem-vindo de volta 🔥</p>
+    }
+
+    <div class="kpis">
+      <article class="card">
+        <span>Total de Pedidos</span>
+        <b>{{ orders().length }}</b>
+        <small>Pedidos realizados</small>
+      </article>
+      <article class="card">
+        <span>Total Gasto</span>
+        <b>{{ totalGasto() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+        <small>Obrigado pelo apoio!</small>
+      </article>
+      <article class="card">
+        <span>Endereços Salvos</span>
+        <b>{{ addresses().length }}</b>
+        <small>Endereços cadastrados</small>
+      </article>
+      <article class="card">
+        <span>Cartões Salvos</span>
+        <b>{{ cards().length }}</b>
+        <small>Métodos de pagamento</small>
+      </article>
+    </div>
+
+    <div class="tabs">
+      <button class="tab" [class.active]="tab()==='Perfil'" (click)="tab.set('Perfil')">Perfil</button>
+      <button class="tab" [class.active]="tab()==='Endereços'" (click)="tab.set('Endereços')">Endereços</button>
+      <button class="tab" [class.active]="tab()==='Pagamento'" (click)="tab.set('Pagamento')">💳 Pagamento</button>
+    </div>
+
+    <!-- TAB PERFIL -->
+    @if (tab() === 'Perfil') {
+      <section class="card content">
+        <h2 class="font-display">Informações do Perfil</h2>
+        <div class="profile-avatar">
+          <div class="avatar-circle">{{ (profile()?.nome || profile()?.email || '?')[0].toUpperCase() }}</div>
+          <div>
+            <h3>{{ profile()?.nome || '—' }}</h3>
+            <p>{{ profile()?.email }}</p>
+            @if (profile()?.criadoEm) {
+              <small class="muted">Membro desde {{ profile()!.criadoEm | date:'MMMM yyyy':'':'pt-BR' }}</small>
+            }
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3 class="font-display section-title">Editar Dados</h3>
+          <div class="form-grid">
+            <label>
+              Nome Completo
+              <input class="form-control" type="text" [(ngModel)]="editNome" placeholder="Seu nome" />
+            </label>
+            <label>
+              Telefone
+              <input class="form-control" type="tel" [(ngModel)]="editTelefone" placeholder="(11) 99999-9999" />
+            </label>
+            <label>
+              E-mail
+              <input class="form-control" type="email" [value]="profile()?.email ?? ''" disabled />
+            </label>
+          </div>
+          <button class="btn-save" (click)="salvarPerfil()" [disabled]="savingProfile()">
+            {{ savingProfile() ? 'Salvando...' : '✔ Salvar Alterações' }}
+          </button>
+        </div>
+      </section>
+    }
+
+    <!-- TAB ENDEREÇOS -->
+    @if (tab() === 'Endereços') {
+      <section class="card content">
+        <div class="section-header">
+          <h2 class="font-display">Endereços Salvos</h2>
+          @if (!showAddressForm()) {
+            <button class="btn-add" (click)="abrirFormEndereco()">+ Novo Endereço</button>
+          }
+        </div>
+
+        @if (loadingAddresses()) {
+          <p class="muted">Carregando endereços...</p>
+        } @else if (addresses().length === 0 && !showAddressForm()) {
+          <div class="empty-state">
+            <span>⌖</span>
+            <p>Nenhum endereço cadastrado ainda.</p>
+          </div>
+        }
+
+        @for (addr of addresses(); track addr.id) {
+          <article class="address-card" [class.padrao]="addr.padrao">
+            <div class="addr-info">
+              <h3>⌖ {{ addr.label }} @if (addr.padrao) { <span class="badge-padrao">Padrão</span> }</h3>
+              <p>{{ addr.rua }}, {{ addr.numero }}{{ addr.complemento ? ', ' + addr.complemento : '' }}</p>
+              <p>{{ addr.bairro }}, {{ addr.cidade }} - {{ addr.estado }}</p>
+              <p>CEP: {{ addr.cep }}</p>
+            </div>
+            <div class="addr-actions">
+              <button class="btn-edit" (click)="abrirFormEndereco(addr)">Editar</button>
+              <button class="btn-delete" (click)="excluirEndereco(addr)">Remover</button>
+            </div>
+          </article>
+        }
+
+        @if (showAddressForm()) {
+          <div class="address-form">
+            <h3 class="font-display">{{ editingAddressId() ? 'Editar Endereço' : 'Novo Endereço' }}</h3>
+            <div class="form-grid">
+              <label>
+                Identificação (ex: Casa, Trabalho) *
+                <input class="form-control" type="text" [(ngModel)]="addrLabel" placeholder="Casa" />
+              </label>
+              <label>
+                CEP *
+                <input class="form-control" type="text" [(ngModel)]="addrCep" placeholder="00000-000" />
+              </label>
+              <label class="full">
+                Rua *
+                <input class="form-control" type="text" [(ngModel)]="addrRua" placeholder="Nome da rua" />
+              </label>
+              <label>
+                Número *
+                <input class="form-control" type="text" [(ngModel)]="addrNumero" placeholder="123" />
+              </label>
+              <label>
+                Complemento
+                <input class="form-control" type="text" [(ngModel)]="addrComplemento" placeholder="Apto, bloco..." />
+              </label>
+              <label>
+                Bairro *
+                <input class="form-control" type="text" [(ngModel)]="addrBairro" placeholder="Bairro" />
+              </label>
+              <label>
+                Cidade
+                <input class="form-control" type="text" [(ngModel)]="addrCidade" />
+              </label>
+              <label>
+                Estado
+                <input class="form-control" type="text" [(ngModel)]="addrEstado" maxlength="2" />
+              </label>
+            </div>
+            <label class="check-label">
+              <input type="checkbox" [(ngModel)]="addrPadrao" />
+              Definir como endereço padrão
+            </label>
+            <div class="form-actions">
+              <button class="btn-cancel" (click)="fecharFormEndereco()">Cancelar</button>
+              <button class="btn-save" (click)="salvarEndereco()" [disabled]="savingAddress()">
+                {{ savingAddress() ? 'Salvando...' : '✔ Salvar Endereço' }}
+              </button>
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    <!-- TAB PAGAMENTO -->
+    @if (tab() === 'Pagamento') {
+      <section class="card content">
+        <div class="section-header">
+          <h2 class="font-display">💳 Métodos de Pagamento</h2>
+          @if (!showCardForm()) {
+            <button class="btn-add" (click)="abrirFormCartao()">+ Novo Cartão</button>
+          }
+        </div>
+
+        <p class="card-info-msg">Seus cartões são armazenados com segurança. O CVV nunca é salvo.</p>
+
+        @if (cards().length === 0 && !showCardForm()) {
+          <div class="empty-state">
+            <span>💳</span>
+            <p>Nenhum cartão cadastrado ainda.</p>
+            <small>Adicione um cartão para agilizar seus próximos pedidos.</small>
+          </div>
+        }
+
+        @for (card of cards(); track card.id) {
+          <article class="card-item">
+            <div class="card-brand-icon">{{ card.type === 'Crédito' ? '💳' : '🏦' }}</div>
+            <div class="card-details">
+              <h3>{{ card.label }}</h3>
+              <p>{{ card.type }} ···· ···· ···· {{ card.lastFour }}</p>
+              <small>{{ card.holder }} · Validade {{ card.expiry }}</small>
+            </div>
+            <span class="card-type-badge" [class.credito]="card.type === 'Crédito'">{{ card.type }}</span>
+            <button class="btn-delete" (click)="excluirCartao(card)">Remover</button>
+          </article>
+        }
+
+        @if (showCardForm()) {
+          <div class="address-form">
+            <h3 class="font-display">Novo Cartão</h3>
+            <div class="form-grid">
+              <label>
+                Apelido do Cartão
+                <input class="form-control" type="text" [(ngModel)]="cardLabel" placeholder="Ex: Meu Visa Azul" />
+              </label>
+              <label>
+                Tipo
+                <select class="form-control" [(ngModel)]="cardType">
+                  <option value="Crédito">Crédito</option>
+                  <option value="Débito">Débito</option>
+                </select>
+              </label>
+              <label class="full">
+                Número do Cartão *
+                <input class="form-control" type="text" [(ngModel)]="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" />
+              </label>
+              <label class="full">
+                Nome no Cartão *
+                <input class="form-control" type="text" [(ngModel)]="cardHolder" placeholder="Exatamente como está no cartão" />
+              </label>
+              <label>
+                Validade *
+                <input class="form-control" type="text" [(ngModel)]="cardExpiry" placeholder="MM/AA" maxlength="5" />
+              </label>
+              <label>
+                CVV (não salvo)
+                <input class="form-control" type="text" [(ngModel)]="cardCVV" placeholder="123" maxlength="4" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="btn-cancel" (click)="fecharFormCartao()">Cancelar</button>
+              <button class="btn-save" (click)="salvarCartao()" [disabled]="savingCard()">
+                {{ savingCard() ? 'Salvando...' : '✔ Salvar Cartão' }}
+              </button>
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    <!-- TAB MEUS PEDIDOS -->
+    @if (tab() === 'Pedidos') {
+      <section class="card content">
+
+        @if (orders().length === 0) {
+          <div class="empty-state">
+            <span>🛒</span>
+            <p>Você ainda não fez nenhum pedido.</p>
+          </div>
+        }
+
+        <!-- Pedidos ativos -->
+        @if (activeOrders().length > 0) {
+          <div class="orders-section">
+            <div class="orders-section-header">
+              <h2 class="font-display">Pedidos Ativos</h2>
+              <span class="live-badge"><span class="live-dot-anim"></span>Ao vivo</span>
+            </div>
+
+            @for (order of activeOrders(); track order.id) {
+              <article class="order-card order-card-active">
+                <div class="order-card-head">
+                  <span class="status-badge" [class]="statusClass(order.status)">{{ order.status }}</span>
+                  <h3>Pedido #{{ order.id.slice(0, 8).toUpperCase() }}</h3>
+                  <p class="muted">{{ order.criadoEm | date:'dd/MM/yyyy HH:mm':'':'pt-BR' }}</p>
+                  <p class="order-items-preview">{{ order.itens.map(i => i.nome).join(', ') }}</p>
+                  <strong class="order-total">{{ order.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+                </div>
+                <button class="btn-track" (click)="acompanharPedido(order.id)">
+                  📍 Acompanhar Pedido
+                </button>
+              </article>
+            }
+          </div>
+        }
+
+        <!-- Histórico -->
+        @if (pastOrders().length > 0) {
+          <div class="orders-section" [class.has-top]="activeOrders().length > 0">
+            <h2 class="font-display">Histórico</h2>
+
+            @for (order of pastOrders(); track order.id) {
+              <article class="order-card">
+                <span class="status-badge" [class]="statusClass(order.status)">{{ order.status }}</span>
+                <h3>Pedido #{{ order.id.slice(0, 8).toUpperCase() }}</h3>
+                <p class="muted">{{ order.criadoEm | date:'dd/MM/yyyy HH:mm':'':'pt-BR' }}</p>
+                <p class="order-items-preview">{{ order.itens.map(i => i.nome).join(', ') }}</p>
+                <strong class="order-total">{{ order.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+                <button class="btn-track-ghost" (click)="acompanharPedido(order.id)">Ver detalhes</button>
+              </article>
+            }
+          </div>
+        }
+
+      </section>
+    }
+
+  </div>
+</section>
+
+<!-- MODAL DE TRACKING -->
+@if (trackingOrder()) {
+  <div class="tracking-overlay" (click)="fecharTracking()">
+    <div class="tracking-modal" (click)="$event.stopPropagation()">
+
+      <div class="tracking-header">
+        <div>
+          <span class="tracking-chip">Acompanhamento em Tempo Real</span>
+          <h2 class="font-display">Pedido #{{ trackingOrder()!.id.slice(0, 8).toUpperCase() }}</h2>
+          <p>{{ trackingOrder()!.criadoEm | date:'dd/MM/yyyy \'às\' HH:mm':'':'pt-BR' }}</p>
+        </div>
+        <button class="tracking-close" (click)="fecharTracking()">×</button>
+      </div>
+
+      <div class="tracking-timeline">
+        @for (step of trackingSteps; track step.step; let last = $last) {
+          <div class="timeline-row">
+            <div class="timeline-col">
+              <div class="step-dot"
+                [class.done]="statusStep(trackingOrder()!.status) > step.step"
+                [class.active]="statusStep(trackingOrder()!.status) === step.step"
+                [class.future]="statusStep(trackingOrder()!.status) < step.step">
+                @if (statusStep(trackingOrder()!.status) > step.step) {
+                  <span>✓</span>
+                } @else {
+                  <span>{{ step.icon }}</span>
+                }
+              </div>
+              @if (!last) {
+                <div class="step-line" [class.filled]="statusStep(trackingOrder()!.status) > step.step"></div>
+              }
+            </div>
+            <div class="step-info" [class.done]="statusStep(trackingOrder()!.status) > step.step" [class.active]="statusStep(trackingOrder()!.status) === step.step">
+              <strong>{{ step.label }}</strong>
+              <small>{{ step.desc }}</small>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="tracking-items">
+        <p class="tracking-items-title">Itens do pedido</p>
+        @for (item of trackingOrder()!.itens; track item.id) {
+          <div class="tracking-item-row">
+            <span>{{ item.quantidade }}x {{ item.nome }}</span>
+            <span>{{ item.preco * item.quantidade | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+          </div>
+        }
+        <div class="tracking-total-row">
+          <span>Total</span>
+          <strong>{{ trackingOrder()!.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+        </div>
+        @if (trackingOrder()!.endereco) {
+          <p class="tracking-address">📍 {{ trackingOrder()!.endereco }}</p>
+        }
+      </div>
+
+    </div>
+  </div>
+}

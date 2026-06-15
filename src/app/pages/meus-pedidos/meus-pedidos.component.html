@@ -1,0 +1,186 @@
+<section class="page-pad pedidos-page">
+  <div class="container">
+
+    <div class="page-header">
+      <div>
+        <h1 class="font-display">📦 Meus Pedidos</h1>
+        <p class="page-sub">Acompanhe seus pedidos e histórico de compras</p>
+      </div>
+      <a routerLink="/cliente" class="btn-account">👤 Minha Conta</a>
+    </div>
+
+    <div class="kpis">
+      <article class="kpi-card">
+        <span>Total de Pedidos</span>
+        <b>{{ orders().length }}</b>
+        <small>pedidos realizados</small>
+      </article>
+      <article class="kpi-card">
+        <span>Total Gasto</span>
+        <b>{{ totalGasto() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+        <small>obrigado pelo apoio!</small>
+      </article>
+      <article class="kpi-card highlight">
+        <span>Pedidos Ativos</span>
+        <b>{{ activeOrders.length }}</b>
+        <small>em andamento agora</small>
+      </article>
+    </div>
+
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        [(ngModel)]="busca"
+        placeholder="Pesquisar por número do pedido ou item..."
+        class="search-input"
+      />
+      @if (busca) {
+        <button class="search-clear" (click)="busca = ''">×</button>
+      }
+    </div>
+
+    @if (orders().length === 0) {
+      <div class="empty-state">
+        <span>🛒</span>
+        <p>Você ainda não fez nenhum pedido.</p>
+        <a routerLink="/cardapio" class="btn-primary">Ver Cardápio</a>
+      </div>
+    }
+
+    @if (busca && filteredOrders.length === 0 && orders().length > 0) {
+      <div class="empty-state">
+        <span>🔍</span>
+        <p>Nenhum pedido encontrado para "<strong>{{ busca }}</strong>".</p>
+      </div>
+    }
+
+    <!-- Pedidos Ativos -->
+    @if (activeOrders.length > 0) {
+      <div class="orders-section">
+        <div class="section-header-row">
+          <h2 class="font-display">Pedidos Ativos</h2>
+          <span class="live-badge"><span class="live-dot"></span>Ao vivo</span>
+        </div>
+
+        @for (order of activeOrders; track order.id) {
+          <article class="order-card active-card">
+            <div class="order-top">
+              <span class="status-badge" [class]="statusClass(order.status)">{{ order.status }}</span>
+              <span class="order-date">{{ order.criadoEm | date:'dd/MM/yyyy HH:mm':'':'pt-BR' }}</span>
+            </div>
+            <h3 class="order-id">Pedido #{{ order.id.slice(0, 8).toUpperCase() }}</h3>
+            <p class="order-items">{{ order.itens.map(i => i.nome).join(', ') }}</p>
+            <div class="order-footer">
+              <strong class="order-total">{{ order.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+              <button class="btn-track" (click)="acompanharPedido(order.id)">📍 Acompanhar</button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+    <!-- Histórico -->
+    @if (pastOrders.length > 0) {
+      <div class="orders-section" [class.with-divider]="activeOrders.length > 0">
+        <h2 class="font-display">Histórico</h2>
+
+        @for (order of pastOrders; track order.id) {
+          <article class="order-card">
+            <div class="order-top">
+              <span class="status-badge" [class]="statusClass(order.status)">{{ order.status }}</span>
+              <span class="order-date">{{ order.criadoEm | date:'dd/MM/yyyy HH:mm':'':'pt-BR' }}</span>
+            </div>
+            <h3 class="order-id">Pedido #{{ order.id.slice(0, 8).toUpperCase() }}</h3>
+            <p class="order-items">{{ order.itens.map(i => i.nome).join(', ') }}</p>
+            <div class="order-footer">
+              <strong class="order-total">{{ order.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+              <button class="btn-ghost" (click)="acompanharPedido(order.id)">Ver detalhes</button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+    <!-- Contato -->
+    <div class="contact-box">
+      <div class="contact-icon">💬</div>
+      <div class="contact-info">
+        <h3>Precisa falar com a gente?</h3>
+        <p>Se tiver alguma dúvida sobre seu pedido, entre em contato diretamente conosco.</p>
+        <div class="contact-links">
+          <a href="tel:+5511999990001" class="contact-link">📞 (11) 99999-0001</a>
+          <a href="https://wa.me/5511999990001" target="_blank" class="contact-link whatsapp">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            WhatsApp
+          </a>
+        </div>
+        <small class="contact-hours">Seg–Dom, das 18h às 23h</small>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- MODAL TRACKING -->
+@if (trackingOrder()) {
+  <div class="tracking-overlay" (click)="fecharTracking()">
+    <div class="tracking-modal" (click)="$event.stopPropagation()">
+
+      <div class="tracking-header">
+        <div>
+          <span class="tracking-chip">Acompanhamento em Tempo Real</span>
+          <h2 class="font-display">Pedido #{{ trackingOrder()!.id.slice(0, 8).toUpperCase() }}</h2>
+          <p>{{ trackingOrder()!.criadoEm | date:"dd/MM/yyyy 'às' HH:mm":'':'pt-BR' }}</p>
+        </div>
+        <button class="tracking-close" (click)="fecharTracking()">×</button>
+      </div>
+
+      <div class="tracking-timeline">
+        @for (step of trackingSteps; track step.step; let last = $last) {
+          <div class="timeline-row">
+            <div class="timeline-col">
+              <div class="step-dot"
+                [class.done]="statusStep(trackingOrder()!.status) > step.step"
+                [class.active]="statusStep(trackingOrder()!.status) === step.step"
+                [class.future]="statusStep(trackingOrder()!.status) < step.step">
+                @if (statusStep(trackingOrder()!.status) > step.step) {
+                  <span>✓</span>
+                } @else {
+                  <span>{{ step.icon }}</span>
+                }
+              </div>
+              @if (!last) {
+                <div class="step-line" [class.filled]="statusStep(trackingOrder()!.status) > step.step"></div>
+              }
+            </div>
+            <div class="step-info"
+              [class.done]="statusStep(trackingOrder()!.status) > step.step"
+              [class.active]="statusStep(trackingOrder()!.status) === step.step">
+              <strong>{{ step.label }}</strong>
+              <small>{{ step.desc }}</small>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="tracking-items">
+        <p class="tracking-items-title">Itens do pedido</p>
+        @for (item of trackingOrder()!.itens; track item.id) {
+          <div class="tracking-item-row">
+            <span>{{ item.quantidade }}x {{ item.nome }}</span>
+            <span>{{ item.preco * item.quantidade | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+          </div>
+        }
+        <div class="tracking-total-row">
+          <span>Total</span>
+          <strong>{{ trackingOrder()!.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+        </div>
+        @if (trackingOrder()!.endereco) {
+          <p class="tracking-address">📍 {{ trackingOrder()!.endereco }}</p>
+        }
+      </div>
+
+    </div>
+  </div>
+}

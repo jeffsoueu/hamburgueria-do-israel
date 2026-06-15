@@ -1,0 +1,133 @@
+<section class="page-pad courier">
+  <div class="container">
+    <header class="head">
+      <span class="icon">🏍️</span>
+      <div>
+        <h1 class="font-display">Painel do Entregador</h1>
+        <p>Seus pedidos para entrega - Urban Barbecue House.</p>
+      </div>
+    </header>
+
+    <div class="kpis">
+      <article class="card">
+        <span>Disponíveis</span>
+        <b>{{ availableOrders().length }}</b>
+      </article>
+
+      <article class="card">
+        <span>Em Rota</span>
+        <b>{{ routeOrders().length }}</b>
+      </article>
+
+      <article class="card">
+        <span>Entregues Hoje</span>
+        <b class="green-text">{{ completedOrders().length }}</b>
+      </article>
+
+      <article class="card">
+        <span>Ganhos Hoje</span>
+        <b class="green-text">{{ totalGanhos() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+      </article>
+    </div>
+
+    <h2 class="font-display">📦 Pedidos disponíveis para coleta</h2>
+
+    @if (availableOrders().length === 0) {
+      <p class="empty-msg">Nenhum pedido disponível no momento. Aguarde a cozinha despachar.</p>
+    }
+
+    <div class="grid orders">
+      @for (order of availableOrders(); track order.id) {
+        <article class="delivery-card">
+          <span class="status blue">Disponível</span>
+
+          <h3>#{{ order.id.slice(-6).toUpperCase() }}</h3>
+          <h4>{{ order.nomeCliente || 'Cliente' }}</h4>
+
+          <p>
+            @if (order.telefoneCliente) {
+              ☎ {{ order.telefoneCliente }}<br>
+            }
+            ⌖ {{ order.endereco }}
+          </p>
+
+          <div class="items">
+            {{ formatItems(order) }}
+          </div>
+
+          <footer>
+            <span>💳 {{ order.pagamento }}</span>
+            <b>{{ order.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+          </footer>
+
+          <button class="btn blue-btn" (click)="acceptOrder(order)">
+            📦 Aceitar e Coletar Pedido
+          </button>
+        </article>
+      }
+    </div>
+
+    <h2 class="font-display route">✈ Pedidos em rota de entrega</h2>
+
+    @if (routeOrders().length === 0) {
+      <p class="empty-msg">Nenhum pedido em rota no momento.</p>
+    }
+
+    <div class="grid orders">
+      @for (order of routeOrders(); track order.id) {
+        <article class="delivery-card route-card">
+          <span class="status orange">Em rota</span>
+
+          <h3>#{{ order.id.slice(-6).toUpperCase() }}</h3>
+          <h4>{{ order.nomeCliente || 'Cliente' }}</h4>
+
+          <p>
+            @if (order.telefoneCliente) {
+              ☎ {{ order.telefoneCliente }}<br>
+            }
+            ⌖ {{ order.endereco }}
+          </p>
+
+          <div class="items">
+            {{ formatItems(order) }}
+          </div>
+
+          <footer>
+            <span>💳 {{ order.pagamento }}</span>
+            <b>{{ order.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+          </footer>
+
+          <div class="actions">
+            <button class="btn ghost blue-outline" (click)="openMap(order)">
+              Ver no Mapa
+            </button>
+
+            <button class="btn green-btn" (click)="confirmDelivery(order)">
+              Confirmar Entrega
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+
+    <h2 class="font-display done">✅ Entregas concluídas hoje</h2>
+
+    @if (completedOrders().length === 0) {
+      <p class="empty-msg">Nenhuma entrega concluída ainda hoje.</p>
+    }
+
+    <div class="grid orders">
+      @for (order of completedOrders(); track order.id) {
+        <article class="card done-card">
+          <span class="status green">Entregue</span>
+          <h3>#{{ order.id.slice(-6).toUpperCase() }}</h3>
+          <p>
+            {{ order.nomeCliente || 'Cliente' }}<br>
+            {{ order.endereco }}
+          </p>
+          <b>Total: {{ order.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+        </article>
+      }
+    </div>
+  </div>
+</section>

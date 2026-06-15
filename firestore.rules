@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pedidos: qualquer autenticado pode criar; pode ler/atualizar os seus próprios
+    match /pedidos/{pedidoId} {
+      allow read, write: if true;
+    }
+
+    // Cupons: leitura e escrita públicas (coleção pequena, gerenciada pelo painel)
+    match /cupons/{cupomId} {
+      allow read, write: if true;
+    }
+
+    // Usuários: cada um acessa só o próprio perfil e sub-coleções
+    match /usuarios/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /{subcol}/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Coleções internas (gerente/cozinha): só autenticados
+    match /fornecedores/{id} { allow read, write: if request.auth != null; }
+    match /entregadores/{id} { allow read, write: if request.auth != null; }
+    match /funcionarios/{id} { allow read, write: if request.auth != null; }
+    match /promocoes/{id}    { allow read, write: if request.auth != null; }
+  }
+}

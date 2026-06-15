@@ -1,0 +1,141 @@
+<section class="page-pad delivery"><div class="container intro"><span class="kicker">🚚 Sistema de Delivery</span><h1 class="title">{{ title() }}</h1><div class="steps"><button [class.on]="step()>=1">🛒<small>Carrinho</small></button><i></i><button [class.on]="step()>=2">⌖<small>Endereço</small></button><i></i><button [class.on]="step()>=3">▭<small>Pagamento</small></button><i></i><button [class.on]="step()>=4">▱<small>Rastreio</small></button></div></div>
+
+@if (step()===1) {
+  <div class="container panel accent-card">
+    @if (!storage.cart().length) {
+      <div class="empty"><span>🛒</span><h2 class="font-display">Seu carrinho está vazio</h2><p>Adicione itens do cardápio para continuar.</p><a class="btn" routerLink="/cardapio">Ver Cardápio</a></div>
+    } @else {
+      <h2 class="font-display">Itens do Carrinho</h2>
+      @for (item of storage.cart(); track item.product.id) {
+        <div class="cart-row"><div><b>{{item.quantity}}x {{item.product.name}}</b><p>{{item.extras.join(', ') || 'Sem extras'}} {{item.notes ? '• ' + item.notes : ''}}</p></div><strong>{{ item.product.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong></div>
+      }
+      <div class="coupon-row">
+        @if (!cupomAplicado()) {
+          <input class="form-control coupon-input" type="text" [(ngModel)]="cupomCodigo" placeholder="Digite o código do cupom" (keydown.enter)="aplicarCupom()">
+          <button class="btn-coupon" (click)="aplicarCupom()" [disabled]="aplicandoCupom()">
+            {{ aplicandoCupom() ? '...' : 'Aplicar' }}
+          </button>
+        } @else {
+          <div class="coupon-applied">
+            <span>🏷️ <strong>{{ cupomAplicado()!.codigo }}</strong> aplicado!</span>
+            <span class="coupon-discount">-{{ desconto() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+            <button class="coupon-remove" (click)="removerCupom()">×</button>
+          </div>
+        }
+      </div>
+      <div class="summary">
+        <span>Subtotal</span><b>{{subtotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR'}}</b>
+        <span>Taxa de entrega</span><b>{{fee | currency:'BRL':'symbol':'1.2-2':'pt-BR'}}</b>
+        @if (cupomAplicado()) {
+          <span class="green-label">Cupom {{ cupomAplicado()!.codigo }}</span>
+          <b class="green-label">-{{ desconto() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+        }
+        <strong>Total</strong><strong>{{total() | currency:'BRL':'symbol':'1.2-2':'pt-BR'}}</strong>
+      </div>
+      <button class="btn" (click)="step.set(2)">Continuar</button>
+    }
+  </div>
+}
+
+@if (step()===2) {
+  <form class="container panel accent-card">
+    <h2 class="font-display">⌖ Dados de Entrega</h2>
+
+    @if (savedAddresses().length > 0) {
+      <div class="saved-addresses">
+        <p class="addr-label">Selecionar endereço salvo:</p>
+        @for (addr of savedAddresses(); track addr.id) {
+          <button type="button" class="addr-option" [class.selected]="selectedAddressId() === addr.id" (click)="preencherEndereco(addr)">
+            <strong>{{ addr.label }}</strong>
+            <span>{{ addr.rua }}, {{ addr.numero }} – {{ addr.bairro }}, {{ addr.cidade }}</span>
+          </button>
+        }
+        <div class="divider-addr"></div>
+      </div>
+    }
+
+    <label>Nome Completo *</label><input class="form-control" [(ngModel)]="nome" name="nome" placeholder="Seu nome completo">
+    <div class="two"><label>Telefone *<input class="form-control" [(ngModel)]="telefone" name="telefone" placeholder="(11) 99999-9999"></label><label>CEP *<input class="form-control" [(ngModel)]="cep" name="cep" placeholder="00000-000"></label></div>
+    <label>Rua *</label><input class="form-control" [(ngModel)]="rua" name="rua" placeholder="Nome da rua">
+    <div class="two"><label>Número *<input class="form-control" [(ngModel)]="numero" name="numero" placeholder="123"></label><label>Complemento<input class="form-control" [(ngModel)]="complemento" name="complemento" placeholder="Apto, bloco, etc."></label></div>
+    <div class="two"><label>Bairro *<input class="form-control" [(ngModel)]="bairro" name="bairro" placeholder="Nome do bairro"></label><label>Cidade *<input class="form-control" [(ngModel)]="cidade" name="cidade"></label></div>
+    <div class="save-addr">
+      <label class="save-addr-check"><input type="checkbox" [(ngModel)]="salvarEndereco" name="salvarEndereco"> Salvar este endereço para futuras compras</label>
+      @if (salvarEndereco) {
+        <input class="form-control save-label" [(ngModel)]="labelEndereco" name="labelEndereco" placeholder="Apelido do endereço (Ex: Casa, Trabalho...)">
+      }
+    </div>
+    <div class="actions"><button type="button" class="btn ghost" (click)="step.set(1)">← Voltar</button><button type="button" class="btn" (click)="avancarParaPagamento()">Continuar</button></div>
+  </form>
+}
+
+@if (step()===3) {
+  <div class="container panel accent-card">
+    <h2 class="font-display">▭ Forma de Pagamento</h2>
+    @for (item of ['Pix','Cartão de Débito','Cartão de Crédito','Dinheiro']; track item) {
+      <label class="payment" [class.selected]="payment===item"><input type="radio" name="payment" [(ngModel)]="payment" [value]="item"> <span>{{item}}</span></label>
+    }
+    @if (payment === 'Cartão de Crédito' || payment === 'Cartão de Débito') {
+      <div class="card-form">
+        <h3 class="card-form-title">💳 Dados do Cartão</h3>
+
+        @if (savedCards().length > 0 && !showNewCardForm()) {
+          <div class="saved-cards-list">
+            @for (card of savedCards(); track card.id) {
+              <button type="button" class="saved-card-opt" [class.selected]="selectedCardId() === card.id" (click)="selectedCardId.set(card.id!); showNewCardForm.set(false)">
+                <span>{{ card.type === 'Crédito' ? '💳' : '🏦' }}</span>
+                <div>
+                  <strong>{{ card.label }}</strong>
+                  <small>···· {{ card.lastFour }} · {{ card.holder }} · Val. {{ card.expiry }}</small>
+                </div>
+                @if (selectedCardId() === card.id) { <span class="check-mark">✓</span> }
+              </button>
+            }
+            <button type="button" class="use-new-btn" (click)="showNewCardForm.set(true); selectedCardId.set(null)">+ Usar outro cartão</button>
+          </div>
+        } @else {
+          <label>Número do Cartão<input class="form-control" [(ngModel)]="cardNumber" name="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19"></label>
+          <label>Nome no Cartão<input class="form-control" [(ngModel)]="cardHolder" name="cardHolder" placeholder="Exatamente como está no cartão"></label>
+          <div class="two">
+            <label>Validade<input class="form-control" [(ngModel)]="cardExpiry" name="cardExpiry" placeholder="MM/AA" maxlength="5"></label>
+            <label>CVV<input class="form-control" [(ngModel)]="cardCVV" name="cardCVV" placeholder="123" maxlength="4"></label>
+          </div>
+          <div class="save-addr" style="margin-top:14px">
+            <label class="save-addr-check"><input type="checkbox" [(ngModel)]="salvarCartao" name="salvarCartao"> Salvar cartão para futuras compras</label>
+            @if (salvarCartao) {
+              <input class="form-control save-label" [(ngModel)]="labelCartao" name="labelCartao" placeholder="Apelido do cartão (Ex: Meu Visa Azul...)">
+            }
+          </div>
+          @if (savedCards().length > 0) {
+            <button type="button" class="use-new-btn back-btn" (click)="showNewCardForm.set(false)">← Usar cartão salvo</button>
+          }
+        }
+      </div>
+    }
+    @if (cupomAplicado()) {
+      <div class="coupon-status">
+        <span>🏷️ Cupom <strong>{{ cupomAplicado()!.codigo }}</strong> ativo</span>
+        <span class="green-label">-{{ desconto() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+      </div>
+    }
+    <div class="summary dark">
+      <span>Subtotal</span><b>{{subtotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR'}}</b>
+      <span>Taxa de entrega</span><b>{{fee | currency:'BRL':'symbol':'1.2-2':'pt-BR'}}</b>
+      @if (cupomAplicado()) {
+        <span class="green-label">Desconto cupom</span><b class="green-label">-{{ desconto() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</b>
+      }
+      <strong>Total</strong><strong>{{total() | currency:'BRL':'symbol':'1.2-2':'pt-BR'}}</strong>
+    </div>
+    <div class="actions"><button class="btn ghost" (click)="step.set(2)">← Voltar</button><button class="btn" (click)="confirmarPedido()" [disabled]="confirmandoPedido()">{{ confirmandoPedido() ? 'Confirmando...' : '♨ Confirmar Pedido' }}</button></div>
+  </div>
+}
+
+@if (step()===4) {
+  <div class="container panel accent-card track">
+    <h2 class="font-display">Pedido confirmado! 🔥</h2>
+    <p>Seu pedido <strong>#{{ pedidoId().slice(0,8).toUpperCase() }}</strong> foi recebido e está sendo preparado.</p>
+    <ol><li class="done">Pedido recebido</li><li class="done">Em preparo</li><li>Saindo para entrega</li><li>Entregue</li></ol>
+    <div class="track-action"><button class="btn" (click)="irParaCardapio()">← Voltar ao Cardápio</button></div>
+  </div>
+}
+</section>

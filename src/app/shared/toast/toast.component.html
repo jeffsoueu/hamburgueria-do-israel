@@ -1,0 +1,10 @@
+@if (toastService.current(); as t) {
+  <div class="toast" [class.success]="t.type === 'success'" [class.error]="t.type === 'error'" [class.info]="t.type === 'info'">
+    <span class="icon">
+      @if (t.type === 'success') { ♨ }
+      @if (t.type === 'error') { ⚠ }
+      @if (t.type === 'info') { ℹ }
+    </span>
+    {{ t.message }}
+  </div>
+}

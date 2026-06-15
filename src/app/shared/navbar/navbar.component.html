@@ -1,0 +1,48 @@
+<header class="nav">
+  <a routerLink="/" class="brand" aria-label="Ir para a página inicial">
+    <img src="/assets/logo.svg" alt="Logo Hamburgueria do Israel" class="logo">
+    <span><strong class="font-display">Hamburgueria do Israel</strong><small>Apenas Delivery • São Paulo</small></span>
+  </a>
+  <nav>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Início</a>
+    <a routerLink="/nossa-historia" routerLinkActive="active">Nossa História</a>
+    <a routerLink="/cardapio" routerLinkActive="active">Cardápio</a>
+    <a routerLink="/avaliacoes" routerLinkActive="active">Avaliações</a>
+    <a routerLink="/delivery" routerLinkActive="active">Delivery</a>
+
+    @if (auth.currentUser() && !auth.isStaff) {
+      <a routerLink="/meus-pedidos" class="orders-btn" routerLinkActive="active">
+        📦 Meus Pedidos
+      </a>
+    }
+
+    @if (auth.currentUser() === null) {
+      <a routerLink="/login" routerLinkActive="active" class="login">Login</a>
+    }
+
+    @if (auth.currentUser()) {
+      <div class="user-menu">
+        <button class="avatar-btn" (click)="toggleDropdown($event)" [attr.aria-expanded]="dropdownOpen()">
+          <span class="avatar">{{ userInitial }}</span>
+        </button>
+        @if (dropdownOpen()) {
+          <div class="dropdown">
+            @if (!auth.isStaff) {
+              <a routerLink="/cliente" class="dropdown-item" (click)="dropdownOpen.set(false)">
+                <span>👤</span> Perfil
+              </a>
+            }
+            @if (auth.staffPainel) {
+              <a [routerLink]="auth.staffPainel.route" class="dropdown-item panel-link" (click)="dropdownOpen.set(false)">
+                <span>🏠</span> {{ auth.staffPainel.label }}
+              </a>
+            }
+            <button class="dropdown-item danger" (click)="sair()">
+              <span>↩</span> Sair da conta
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </nav>
+</header>
